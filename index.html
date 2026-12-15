@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optics Valley Skyrail — Predefined 3D Suspended Monorail</title>
+<meta name="description" content="A predefined 3D animation of the Wuhan Optics Valley Photon suspended monorail showing its elevated box girder, internal bogies, platform screen doors, and street traffic below.">
+<link rel="artifact-thumbnail" href="thumb.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Besley:wght@500;700;800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+  --fog: #d1d4d6;
+  --paper: #f4f5f1;
+  --ink: #17232c;
+  --ink-soft: #4a5963;
+  --maroon: #0d5c8f;
+  --navy: #2b3a55;
+  --brass: #b3861c;
+  --rule: rgba(23, 35, 44, .16);
+  --display: "Besley", "Clarendon", Georgia, "Times New Roman", serif;
+  --body: "Public Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--fog); color: var(--ink); font: 400 14.5px/1.55 var(--body); -webkit-font-smoothing: antialiased; overflow: hidden; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--maroon); outline-offset: 2px; }
+
+#app { position: relative; height: 100%; overflow: hidden; }
+#view { position: absolute; inset: 0; }
+#gl { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+#gl.drag { cursor: grabbing; }
+#labels { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+#nogl { position: absolute; right: 24px; top: 80px; max-width: 320px; padding: 14px 16px; background: var(--paper); border: 1px solid var(--rule); border-radius: 4px; }
+
+.lab { position: absolute; left: 0; top: 0; display: none; }
+.lab svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.lab line { stroke: var(--ink); stroke-width: 1; opacity: .7; }
+.lab i { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--maroon); box-shadow: 0 0 0 2px var(--paper); }
+.lab span { position: absolute; white-space: nowrap; font: 600 12px/1.25 var(--body); padding: 4px 8px; background: rgba(244, 245, 241, .94); border: 1px solid var(--rule); border-radius: 3px; box-shadow: 0 1px 6px rgba(23, 35, 44, .12); }
+
+/* left panel */
+#panel { position: absolute; left: 20px; top: 20px; bottom: 112px; width: 392px; display: flex; flex-direction: column; background: rgba(244, 245, 241, .93); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid var(--rule); border-radius: 4px; box-shadow: 0 10px 40px rgba(23, 35, 44, .16); }
+.plate { display: flex; align-items: baseline; gap: 10px; padding: 12px 22px; border-bottom: 3px double var(--maroon); font: 700 12px/1.2 var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--maroon); }
+.plate small { margin-left: auto; font: 500 11px/1.2 var(--body); letter-spacing: .04em; color: var(--ink-soft); text-transform: none; }
+#stop { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 20px 8px; }
+.kicker { margin: 0 0 4px; font: 700 10.5px/1.2 var(--body); letter-spacing: .11em; text-transform: uppercase; color: var(--maroon); }
+h1 { margin: 0 0 8px; font: 700 22px/1.15 var(--display); letter-spacing: -.01em; text-wrap: balance; }
+#stop p { margin: 0 0 8px; max-width: 62ch; font-size: 13.5px; line-height: 1.48; }
+#stop p.hint { color: var(--ink-soft); font-size: 12px; margin-top: 6px; }
+
+.ctl { margin: 9px 0; padding: 9px 11px; background: #fff; border: 1px solid var(--rule); border-radius: 4px; }
+.ctl-lbl { display: block; margin: 0 0 6px; font: 700 10px/1.2 var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--ink); border-radius: 3px; overflow: hidden; }
+.seg.cols2 { grid-template-columns: repeat(2, 1fr); }
+.seg button { padding: 6px 4px; background: transparent; border: 0; border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); font-weight: 600; font-size: 12px; }
+.seg:not(.cols2) button { border-bottom: 0; }
+.seg:not(.cols2) button:last-child { border-right: 0; }
+.seg.cols2 button:nth-child(2n) { border-right: 0; }
+.seg.cols2 button:nth-last-child(-n+2) { border-bottom: 0; }
+.seg button[aria-pressed="true"] { background: var(--maroon); color: #fff; }
+.seg.navy button[aria-pressed="true"] { background: var(--navy); color: #fff; }
+
+.meters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 10px; margin-top: 9px; padding: 9px 11px; background: #fff; border: 1px solid var(--rule); border-radius: 4px; }
+.meters div b { display: block; font: 700 16px/1.15 var(--display); font-variant-numeric: tabular-nums; }
+.meters div b.mono { font: 700 12.5px/1.25 var(--body); }
+.meters div span { font-size: 11px; color: var(--ink-soft); }
+
+.pager { display: flex; gap: 8px; padding: 12px 22px 15px; border-top: 1px solid var(--rule); }
+.pager button { padding: 9px 12px; border: 1px solid var(--ink); border-radius: 3px; background: transparent; font-weight: 600; font-size: 13.5px; }
+.pager #next { flex: 1; background: var(--ink); color: var(--paper); text-align: left; }
+
+/* top-right view tools */
+.tools { position: absolute; right: 20px; top: 20px; display: flex; gap: 8px; }
+.tools button { padding: 7px 12px; font-size: 13px; font-weight: 600; background: rgba(244, 245, 241, .92); border: 1px solid var(--rule); border-radius: 3px; }
+.tools button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+/* bottom timeline strip */
+#line { position: absolute; left: 0; right: 0; bottom: 0; height: 92px; padding: 0 24px; background: var(--paper); border-top: 1px solid var(--rule); display: flex; flex-direction: column; justify-content: center; }
+#prog { position: absolute; left: 0; top: 0; height: 3px; width: 0%; background: var(--maroon); transition: width .1s linear; }
+#strip { display: flex; justify-content: center; align-items: center; }
+.segm { --c: var(--maroon); position: relative; }
+.segm ol { list-style: none; display: flex; margin: 0; padding: 0; position: relative; }
+.segm ol::before { content: ""; position: absolute; left: 72px; right: 72px; top: 9px; height: 4px; background: var(--c); border-radius: 2px; }
+.segm li { width: 144px; flex: 0 0 144px; }
+.segm button { position: relative; display: flex; flex-direction: column; align-items: center; gap: 7px; width: 100%; padding: 0 6px; background: none; border: 0; }
+.segm button i { width: 14px; height: 14px; margin-top: 4px; border-radius: 50%; background: var(--paper); border: 3px solid var(--c); transition: transform .15s; }
+.segm button.done i { background: var(--c); }
+.segm button span { font: 500 12px/1.2 var(--body); color: var(--ink-soft); text-align: center; }
+.segm button:hover span { color: var(--ink); }
+.segm button[aria-current="step"] i { transform: scale(1.45); background: var(--brass); border-color: var(--ink); }
+.segm button[aria-current="step"] span { color: var(--ink); font-weight: 700; }
+
+@media (max-width: 860px) {
+  #app { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 46% auto minmax(0, 1fr); }
+  #view { position: relative; inset: auto; min-height: 0; }
+  #line { position: relative; height: 64px; padding: 0 10px; border-bottom: 1px solid var(--rule); }
+  .segm li { width: 84px; flex-basis: 84px; }
+  .segm ol::before { left: 42px; right: 42px; }
+  .segm button span { font-size: 10.5px; }
+  #panel { position: relative; left: auto; top: auto; bottom: auto; width: auto; min-height: 0; border: 0; border-radius: 0; box-shadow: none; background: var(--paper); }
+  .plate { padding: 9px 16px; }
+  #stop { padding: 12px 16px 6px; }
+  .pager { padding: 10px 16px 12px; }
+  h1 { font-size: 20px; }
+  .tools { right: 10px; top: 10px; }
+  .tools button { padding: 6px 9px; font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .segm button i { transition: none; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="view">
+    <canvas id="gl" aria-label="3D scene. Drag to rotate, scroll or pinch to zoom."></canvas>
+    <div id="labels" aria-hidden="true"></div>
+    <p id="nogl" hidden></p>
+    <div class="tools">
+      <button type="button" id="pause" aria-pressed="false">Pause</button>
+      <button type="button" id="labelsBtn" aria-pressed="true">Labels</button>
+      <button type="button" id="reset">Reset view</button>
+    </div>
+  </div>
+  <nav id="line" aria-label="Predefined animation phases">
+    <div id="prog"></div>
+    <div id="strip"></div>
+  </nav>
+  <aside id="panel">
+    <div class="plate">Optics Valley Skyrail <small>suspended monorail loop</small></div>
+    <div id="stop"></div>
+    <div class="pager">
+      <button type="button" id="prev" aria-label="Previous phase">←</button>
+      <button type="button" id="restart">Restart</button>
+      <button type="button" id="next">Next phase →</button>
+    </div>
+  </aside>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/core.js"></script>
+<script src="js/kit.js"></script>
+<script src="js/town.js"></script>
+<script src="js/skyrail_car.js"></script>
+<script src="js/skyrail_viaduct.js"></script>
+<script src="js/animation.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
